@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cartes · Français</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2430;--mut:#6b7280;--acc:#1f5fbf;--acc2:#e8f0fd;--bd:#dcd8cf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1e232b;--ink:#eceff4;--mut:#9aa3b2;--acc:#7aa8f0;--acc2:#24303f;--bd:#333a45}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1e232b;--ink:#eceff4;--mut:#9aa3b2;--acc:#7aa8f0;--acc2:#24303f;--bd:#333a45}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}
+header{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+#menu{border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:10px;font-size:22px;line-height:1;padding:8px 12px;cursor:pointer}
+#nav{display:none;position:fixed;inset:0;z-index:20}
+#nav.on{display:block}
+#scrim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#panel{position:absolute;top:0;bottom:0;left:0;width:min(86vw,330px);background:var(--card);border-right:1px solid var(--bd);overflow-y:auto;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 12px) 10px 24px}
+.mi{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:11px 10px;border-radius:10px;cursor:pointer}
+.mi.sub{padding-left:28px;font-size:14px;color:var(--mut)}
+.mi.on{background:var(--acc2);color:var(--acc);font-weight:600}
+#cchips,#chips{display:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.chip{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.info{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;margin:6px 2px}
+.card{min-height:220px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;gap:16px;width:100%;color:var(--ink);font:inherit}
+.card .t{font-size:24px;font-weight:600}
+.card.back .t{font-weight:400;color:var(--acc)}
+.hint{font-size:13px;color:var(--mut)}
+.ipa{font-size:13px;color:var(--mut);margin-top:-8px;font-family:"Noto Sans","Segoe UI",system-ui,sans-serif}
+#prac{margin-top:12px}
+#res{font-size:15px;color:var(--ink)}
+.row{display:flex;gap:8px;margin-top:12px}
+button.b{flex:1;border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:12px;padding:12px;font-size:15px;cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.spk{border:0;background:var(--acc2);color:var(--acc);border-radius:999px;padding:10px 18px;font-size:16px;cursor:pointer}
+details{margin-top:18px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600}
+input{width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
+.msg{font-size:13px;color:var(--mut);margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<header><button id="menu" aria-label="Menu">☰</button><h1>🇫🇷 Cartes · Français</h1></header>
+<div id="nav"><div id="scrim"></div><nav id="panel"><div id="dlist"></div></nav></div>
+<div class="chips" id="cchips"></div>
+<div class="chips" id="chips"></div>
+<div class="msg" id="st"></div>
+<div class="info"><span id="pos"></span><span id="grp"></span></div>
+<button class="card" id="card" aria-label="Retourner la carte"></button>
+<div id="prac" style="display:none">
+<input id="ans" placeholder="Écris la phrase en français" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
+<div class="row"><button class="b p" id="chk">Vérifier</button></div>
+<div class="msg" id="res"></div>
+</div>
+<div class="row">
+<button class="b" id="prev">← Précédent</button>
+<button class="b p" id="flip">Étape ›</button>
+<button class="b" id="next">Suivant →</button>
+</div>
+<div class="row"><button class="b" id="shuf">🔀 Mélanger</button><button class="b" id="del">🗑 Supprimer (perso)</button></div>
+<details>
+<summary>＋ Ajouter une phrase</summary>
+<input id="nf" placeholder="Phrase en français">
+<input id="ns" placeholder="Traduction en espagnol">
+<input id="ng" placeholder="Groupe (ex. Mes phrases)">
+<datalist id="gl"></datalist>
+<div class="row"><button class="b p" id="add">Ajouter la carte</button></div>
+<div class="msg" id="msg">Les cartes ajoutées sont enregistrées dans ce navigateur.</div>
+</details>
+</main>
+<script>
+const G=["Opinar y reaccionar","La hora y el clima","Mi horario","Depuis","Mi rutina","Deporte","Pasatiempos","Opiniones","Cumpleaños","Ciudad o campo","Números","Restaurante","Il faut + verbo"];
+const B=[
+[0,"Je pense que c’est bon.","Pienso que está bien"],
+[0,"Je pense que c’est bon parce qu’on peut lire les phrases.","Pienso que está bien porque se pueden leer las frases"],
+[0,"C’est pas parfait.","No es perfecto (hablado)"],
+[0,"Ce n’est pas parfait.","No es perfecto (escrito)"],
+[0,"C’est abusé.","¡Es demasiado! (muy caro, abusivo)"],
+[0,"Tout est plus stable maintenant.","Todo está más estable ahora"],
+[0,"C’est la même chose.","Es lo mismo"],
+[0,"Ça aide beaucoup.","Ayuda mucho"],
+[0,"Qu’est-ce que c’est ?","¿Qué es esto?"],
+[0,"Ne t’inquiète pas.","No te preocupes / Tranquilo"],
+[0,"On l’utilise beaucoup.","Se usa mucho"],
+[0,"Je suis en vacances.","Estoy de vacaciones"],
+[1,"Quelle heure est-il ?","¿Qué hora es?"],
+[1,"Quel temps fait-il à Vancouver ?","¿Cómo está el clima en Vancouver?"],
+[2,"Tu travailles de quelle heure à quelle heure ?","¿De qué hora a qué hora trabajas?"],
+[2,"De quelle heure à quelle heure tu travailles ?","¿De qué hora a qué hora trabajas? (otra forma)"],
+[2,"Je travaille de huit heures à seize heures.","Trabajo de 8:00 a 16:00"],
+[2,"Je travaille de huit heures à quinze heures, par exemple.","Trabajo de 8:00 a 15:00, por ejemplo"],
+[2,"Je travaille de huit heures à quatre heures de l’après-midi.","Trabajo de 8 a 4 de la tarde"],
+[2,"À quelle heure tu finis de travailler ?","¿A qué hora terminas de trabajar?"],
+[2,"Je finis à seize heures.","Termino a las 16:00"],
+[2,"Je finis à quatre heures de l’après-midi.","Termino a las 4 de la tarde"],
+[3,"Depuis quand tu habites à Vancouver ?","¿Desde cuándo vives en Vancouver?"],
+[3,"J’habite à Vancouver depuis deux mille vingt-cinq.","Vivo en Vancouver desde 2025"],
+[3,"J’habite à Vancouver depuis deux ans.","Vivo en Vancouver desde hace 2 años"],
+[3,"Depuis quand tu apprends le français ?","¿Desde cuándo aprendes francés?"],
+[3,"J’apprends le français depuis deux semaines.","Aprendo francés desde hace 2 semanas"],
+[3,"J’apprends le français depuis trois semaines.","Aprendo francés desde hace 3 semanas"],
+[3,"J’apprends le français depuis deux mois.","Aprendo francés desde hace 2 meses"],
+[4,"À quelle heure tu te lèves ?","¿A qué hora te levantas?"],
+[4,"Je me lève à six heures.","Me levanto a las 6"],
+[4,"Je me lève à sept heures.","Me levanto a las 7"],
+[4,"À quelle heure tu te couches ?","¿A qué hora te acuestas?"],
+[4,"Je me couche à dix heures.","Me acuesto a las 10"],
+[4,"Je me couche à vingt et une heures.","Me acuesto a las 21:00 (9 de la noche)"],
+[5,"Est-ce que tu fais du sport ?","¿Haces deporte?"],
+[5,"Oui, je fais du sport souvent.","Sí, hago deporte seguido"],
+[5,"Je fais du sport deux fois par semaine.","Hago deporte 2 veces por semana"],
+[5,"Je fais du sport moins que Gonzalo.","Hago menos deporte que Gonzalo"],
+[5,"Je fais du vélo de montagne chaque fin de semaine.","Hago bici de montaña cada fin de semana"],
+[5,"Quel sport tu fais ?","¿Qué deporte haces?"],
+[5,"Je m’entraîne deux fois par semaine.","Entreno 2 veces por semana"],
+[6,"Je joue aux jeux vidéo.","Juego videojuegos"],
+[6,"Je joue du piano.","Toco el piano"],
+[6,"Je joue de la guitare.","Toco la guitarra"],
+[6,"Je joue un peu de la guitare.","Toco un poco la guitarra"],
+[7,"J’aime Vancouver parce que c’est beau.","Me gusta Vancouver porque es lindo"],
+[7,"Je suis d’accord.","Estoy de acuerdo"],
+[7,"C’est similaire.","Es similar"],
+[7,"Mon travail est difficile, mais intéressant.","Mi trabajo es difícil, pero interesante"],
+[8,"À quelle heure est l’anniversaire ?","¿A qué hora es el cumpleaños?"],
+[8,"Il est à quatorze heures.","Es a las 14:00"],
+[8,"C’est une fête d’anniversaire.","Es una fiesta de cumpleaños"],
+[9,"Tu préfères habiter à la ville ou à la campagne ?","¿Prefieres vivir en la ciudad o en el campo?"],
+[9,"Je voudrais habiter dans une petite ville à la campagne.","Quisiera vivir en una ciudad pequeña en el campo"],
+[9,"Je préfère habiter à la campagne.","Prefiero vivir en el campo"],
+[9,"Il faut pratiquer le français.","Hay que practicar francés"],
+[9,"Tu te souviens ?","¿Te acuerdas?"],
+[10,"Un, deux, trois, quatre, cinq, six, sept, huit, neuf, dix.","1, 2, 3, 4, 5, 6, 7, 8, 9, 10"],
+[10,"Quel est ton numéro de téléphone ?","¿Cuál es tu número de teléfono?"],
+[11,"Je voudrais un verre d’eau, s’il vous plaît.","Quisiera un vaso de agua, por favor"],
+[11,"J’aimerais un verre de vin chilien, s’il vous plaît.","Quisiera un vaso de vino chileno, por favor"],
+[11,"Je voudrais le poulet avec du riz.","Quisiera el pollo con arroz"],
+[11,"J’aimerais la soupe du jour.","Quisiera la sopa del día"],
+[11,"Pour moi, le saumon.","Para mí, el salmón"],
+[11,"Et pour vous ?","¿Y para usted?"],
+[11,"Un jus d’orange.","Un jugo de naranja"],
+[11,"Les pâtes.","La pasta"],
+[11,"La salade.","La ensalada"],
+[11,"Un steak-frites.","Un bistec con papas fritas"],
+[11,"Le dessert.","El postre"],
+[12,"Il faut boire de l’eau.","Hay que tomar agua"],
+[12,"Il faut manger des légumes.","Hay que comer verduras"],
+[12,"Il faut faire du sport.","Hay que hacer deporte"],
+[12,"Il faut écouter les audios tous les jours.","Hay que escuchar los audios todos los días"],
+[12,"Il ne faut pas être en retard.","No hay que llegar tarde"],
+[12,"Il faut parler français pour obtenir la résidence permanente.","Hay que hablar francés para obtener la residencia permanente"],
+[12,"Il faut se coucher tôt.","Hay que acostarse temprano"]
+].map(([g,f,s])=>({g:G[g],f,s,c:"Clase 5-6"}));
+const C=["Todas","Clase 1","Clase 2","Clase 3","Clase 4","Clase 5-6","Mías"];
+const cc=c=>c.c||"Mías";
+function P(c,t){let g="";return t.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{if(x[0]==="#"){g=x.slice(1);return null}const [f,s]=x.split("|");return{g,c,f,s}}).filter(Boolean)}
+const B2=[].concat(P("Clase 1",`#Saludar
+Bonjour !|Hola / Buenos días
+Salut !|Hola (informal)
+Comment ça va ?|¿Cómo estás?
+Ça va bien, merci. Et toi ?|Bien, gracias. ¿Y tú?
+#Presentarse
+Je m’appelle ___.|Me llamo ___
+Comment tu t’appelles ?|¿Cómo te llamas?
+Enchanté !|Mucho gusto
+#Origen y vivienda
+Je suis chilien.|Soy chileno
+Je viens du Chili.|Vengo de Chile
+J’habite à Vancouver.|Vivo en Vancouver
+Tu habites où ?|¿Dónde vives?
+Où est-ce que tu habites ?|¿Dónde vives? (otra forma)
+#Trabajo
+Je travaille à Vancouver.|Trabajo en Vancouver
+Qu’est-ce que tu fais dans la vie ?|¿A qué te dedicas?
+Je travaille comme mécanicien.|Trabajo como mecánico
+Je travaille comme paysagiste.|Trabajo como paisajista
+Je travaille comme ___.|Trabajo como ___ (tu profesión)
+#Idiomas y objetivo
+Tu parles français ?|¿Hablas francés?
+Je parle espagnol et anglais.|Hablo español e inglés
+J’apprends le français.|Estoy aprendiendo francés
+Pourquoi ?|¿Por qué?
+Parce que je veux vivre au Canada.|Porque quiero vivir en Canadá
+Je veux vivre au Canada.|Quiero vivir en Canadá
+Je veux devenir résident permanent du Canada.|Quiero ser residente permanente de Canadá
+#Supervivencia y cierre
+Je comprends un peu le français.|Entiendo un poco el francés
+Je ne comprends pas.|No entiendo
+Peux-tu répéter, s’il te plaît ?|¿Puedes repetir, por favor?
+Ah, super !|¡Ah, genial!
+À bientôt !|¡Hasta pronto!`),P("Clase 2",`#Cortesía y disculpas
+Merci.|Gracias
+Merci beaucoup.|Muchas gracias
+De rien.|De nada
+Avec plaisir.|Con gusto
+S’il vous plaît.|Por favor
+Excusez-moi.|Disculpe
+Pardon.|Perdón
+Désolé.|Lo siento
+Je suis désolé.|Lo siento mucho
+#Edad y familia
+Quel âge as-tu ?|¿Qué edad tienes?
+J’ai trente ans.|Tengo 30 años
+J’ai trente-quatre ans.|Tengo 34 años
+J’ai trente-cinq ans.|Tengo 35 años
+Tu as des frères et sœurs ?|¿Tienes hermanos?
+Est-ce que tu as des frères et sœurs ?|¿Tienes hermanos? (otra forma)
+J’ai un frère.|Tengo un hermano
+J’ai deux frères.|Tengo dos hermanos
+J’ai une sœur.|Tengo una hermana
+Je n’ai pas de frères et sœurs.|No tengo hermanos
+Moi aussi.|Yo también
+#Lo que me gusta y lo que no
+Qu’est-ce que tu aimes ?|¿Qué te gusta?
+J’aime le café.|Me gusta el café
+J’aime le café au lait.|Me gusta el café con leche
+J’aime les croissants.|Me gustan los croissants
+J’aime les crêpes Suzette.|Me gustan las crêpes Suzette
+J’aime l’eau.|Me gusta el agua
+J’aime la musique.|Me gusta la música
+J’aime voyager.|Me gusta viajar
+J’aime cuisiner.|Me gusta cocinar
+Il aime cuisiner.|A él le gusta cocinar
+J’aime jouer aux jeux vidéo.|Me gusta jugar videojuegos
+J’aime les jeux vidéo.|Me gustan los videojuegos
+J’aime ça.|Me gusta eso
+Je n’aime pas le froid.|No me gusta el frío
+Je n’aime pas la chaleur.|No me gusta el calor
+#Trabajo y mi día
+Je travaille du lundi au vendredi.|Trabajo de lunes a viernes
+Je commence à huit heures.|Empiezo a las 8
+Je commence à sept heures.|Empiezo a las 7
+Qu’est-ce que tu as fait aujourd’hui ?|¿Qué hiciste hoy?
+J’ai beaucoup travaillé.|He trabajado mucho
+#Entender y pedir ayuda
+Je comprends un petit peu le français.|Entiendo un poquito el francés
+Je comprends un peu plus maintenant.|Ahora entiendo un poco más
+Est-ce que tu peux l’écrire, s’il te plaît ?|¿Puedes escribirlo, por favor?
+Je les vois là.|Los veo ahí`),P("Clase 3",`#El clima y cómo estoy
+Il fait beau.|Hace buen tiempo
+Il fait beau aujourd’hui.|Hoy hace buen tiempo
+Il pleut beaucoup à Vancouver.|Llueve mucho en Vancouver
+Aujourd’hui, je suis content.|Hoy estoy contento
+Aujourd’hui, je suis content(e) parce que j’apprends le français.|Hoy estoy contento/a porque aprendo francés
+J’adore la vie à Vancouver.|Me encanta la vida en Vancouver
+#Cómo me siento
+J’ai froid.|Tengo frío
+J’ai chaud.|Tengo calor
+J’ai faim.|Tengo hambre
+J’ai soif.|Tengo sed
+J’ai sommeil.|Tengo sueño
+Je suis fatigué.|Estoy cansado
+#Pedir y ofrecer
+Je voudrais un café, s’il vous plaît.|Quisiera un café, por favor
+Je voudrais de l’eau.|Quisiera agua
+C’est combien ?|¿Cuánto cuesta?
+Où sont les toilettes ?|¿Dónde están los baños?
+Tu veux un café ?|¿Quieres un café?
+Oui, avec plaisir !|¡Sí, con gusto!
+Oui, s’il vous plaît.|Sí, por favor
+Non, merci.|No, gracias
+Non, je ne veux pas de café.|No, no quiero café
+Non, je n’en veux pas.|No, no quiero (de eso)
+Qu’est-ce que tu veux manger ?|¿Qué quieres comer?
+Je veux manger une crêpe.|Quiero comer una crêpe
+Je préfère le thé.|Prefiero el té
+J’aime manger du chocolat.|Me gusta comer chocolate
+Qu’est-ce que tu n’aimes pas ?|¿Qué no te gusta?
+#Ayer y mañana
+Hier soir.|Anoche
+Hier, j’ai travaillé.|Ayer trabajé
+J’ai mangé au restaurant.|Comí en un restaurante
+J’ai cuisiné hier soir.|Cociné anoche
+J’ai regardé un film.|Vi una película
+J’ai joué aux jeux vidéo.|Jugué videojuegos
+J’ai bien dormi.|Dormí bien
+Je vais cuisiner ce soir.|Voy a cocinar esta noche
+Qu’est-ce que tu vas faire demain ?|¿Qué vas a hacer mañana?
+Demain, je vais travailler.|Mañana voy a trabajar
+Je travaille demain.|Mañana trabajo
+#Opinar
+Je pense que...|Pienso que...
+Je pense que oui.|Creo que sí
+Peut-être.|Quizás
+Montréal est plus grande que Vancouver.|Montreal es más grande que Vancouver
+Je ne sais pas.|No sé
+#Entender y pedir ayuda
+Comment on dit « ___ » en français ?|¿Cómo se dice « ___ » en francés?
+Plus lentement, s’il vous plaît.|Más lento, por favor
+Je comprends.|Entiendo
+Je parle un peu français.|Hablo un poco de francés
+Regarde !|¡Mira!
+C’est difficile, mais c’est possible !|¡Es difícil, pero es posible!
+#Despedirse
+Bonne journée !|¡Buen día!
+Bonne soirée !|¡Buena noche!
+À demain !|¡Hasta mañana!`),P("Clase 4",`#Planes del fin de semana
+Qu’est-ce que tu fais ce week-end ?|¿Qué haces este fin de semana?
+J’ai beaucoup de choses à faire.|Tengo muchas cosas que hacer
+Je vais au parc.|Voy al parque
+Je fais une randonnée.|Hago una caminata (hike)
+J’aime la forêt.|Me gusta el bosque
+Je vais au cinéma.|Voy al cine
+Je vais au restaurant.|Voy al restaurante
+Je reste à la maison.|Me quedo en casa
+#Invitar y responder
+Tu veux venir avec moi ?|¿Quieres venir conmigo?
+On va au restaurant ce soir ?|¿Vamos al restaurante esta noche?
+Ça te dit ?|¿Te tinca? / ¿Qué te parece?
+Bonne idée !|¡Buena idea!
+Pourquoi pas ?|¿Por qué no?
+Je ne peux pas.|No puedo
+Je n’ai pas le temps.|No tengo tiempo
+Peut-être une autre fois.|Quizás otra vez
+On se retrouve à quelle heure ?|¿A qué hora nos juntamos?
+À sept heures.|A las 7
+#La hora
+À quatorze heures.|A las 14:00
+À quatorze heures dix.|A las 14:10
+À quinze heures.|A las 15:00
+À deux heures de l’après-midi.|A las 2 de la tarde
+#Pedir información
+À quelle heure ça commence ?|¿A qué hora empieza?
+À quelle heure ça ferme ?|¿A qué hora cierra?
+C’est où ?|¿Dónde es?
+Combien ça coûte ?|¿Cuánto cuesta?
+C’est gratuit ?|¿Es gratis?
+Il faut réserver ?|¿Hay que reservar?
+Est-ce que je peux payer par carte ?|¿Puedo pagar con tarjeta?
+#Il faut + verbo
+Il faut pratiquer le français tous les jours.|Hay que practicar francés todos los días
+#Vacaciones y clima
+La nourriture est bonne, mais ce n’est pas la meilleure.|La comida es buena, pero no es la mejor
+Nous sommes en vacances dans un complexe hôtelier à Cancún.|Estamos de vacaciones en un resort en Cancún
+Ils sont en vacances dans un complexe hôtelier à Cancún.|Están de vacaciones en un resort en Cancún
+Je peux voir qu’il fait beau.|Puedo ver que hace buen tiempo
+Hier, il a plu.|Ayer llovió
+#En el restaurante
+Je voudrais réserver une table.|Quisiera reservar una mesa
+Pour deux personnes.|Para dos personas
+Qu’est-ce que vous recommandez ?|¿Qué recomienda?
+Qu’est-ce que vous recommandez sur le menu ?|¿Qué recomienda del menú?
+Je prends le poulet.|Tomo el pollo
+C’est délicieux !|¡Está delicioso!
+L’addition, s’il vous plaît.|La cuenta, por favor`));
+const nz=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/\s+/g," ").replace(/\s+([?!:;,.])/g,"$1").replace(/[.?!…]+$/,"").trim();
+const IPA={"bonjour":"bɔ̃.ʒuʁ","salut":"sa.ly","comment ça va":"kɔ.mɑ̃ sa.va","ça va bien, merci. et toi":"sa.va bjɛ̃ mɛʁ.si e twa","je m'appelle ___":"ʒə ma.pɛl","comment tu t'appelles":"kɔ.mɑ̃ ty ta.pɛl","enchanté":"ɑ̃.ʃɑ̃.te","je suis chilien":"ʒə sɥi ʃi.ljɛ̃","je viens du chili":"ʒə vjɛ̃ dy ʃi.li","j'habite à vancouver":"ʒa.bit a vɑ̃.ku.vɛʁ","tu habites où":"ty a.bit u","où est-ce que tu habites":"u ɛs kə ty a.bit","je travaille à vancouver":"ʒə tʁa.vaj a vɑ̃.ku.vɛʁ","qu'est-ce que tu fais dans la vie":"kɛs kə ty fɛ dɑ̃ la vi","je travaille comme mécanicien":"ʒə tʁa.vaj kɔm me.ka.ni.sjɛ̃","je travaille comme paysagiste":"ʒə tʁa.vaj kɔm pe.i.za.ʒist","je travaille comme ___":"ʒə tʁa.vaj kɔm","tu parles français":"ty paʁl fʁɑ̃.sɛ","je parle espagnol et anglais":"ʒə paʁl ɛs.pa.ɲɔl e ɑ̃.glɛ","j'apprends le français":"ʒa.pʁɑ̃ lə fʁɑ̃.sɛ","pourquoi":"puʁ.kwa","parce que je veux vivre au canada":"paʁs kə ʒə vø vivʁ o ka.na.da","je veux vivre au canada":"ʒə vø vivʁ o ka.na.da","je veux devenir résident permanent du canada":"ʒə vø də.və.niʁ ʁe.zi.dɑ̃ pɛʁ.ma.nɑ̃ dy ka.na.da","je comprends un peu le français":"ʒə kɔ̃.pʁɑ̃ ɛ̃ pø lə fʁɑ̃.sɛ","je ne comprends pas":"ʒə nə kɔ̃.pʁɑ̃ pa","peux-tu répéter, s'il te plaît":"pø.ty ʁe.pe.te sil tə plɛ","ah, super":"a sy.pɛʁ","à bientôt":"a bjɛ̃.to","merci":"mɛʁ.si","merci beaucoup":"mɛʁ.si bo.ku","de rien":"də ʁjɛ̃","avec plaisir":"a.vɛk plɛ.ziʁ","s'il vous plaît":"sil vu plɛ","excusez-moi":"ɛk.sky.ze mwa","pardon":"paʁ.dɔ̃","désolé":"de.zɔ.le","je suis désolé":"ʒə sɥi de.zɔ.le","quel âge as-tu":"kɛl aʒ a.ty","j'ai trente ans":"ʒe tʁɑ̃t ɑ̃","j'ai trente-quatre ans":"ʒe tʁɑ̃t.katʁ ɑ̃","j'ai trente-cinq ans":"ʒe tʁɑ̃t.sɛ̃k ɑ̃","tu as des frères et sœurs":"ty a de fʁɛʁ e sœʁ","est-ce que tu as des frères et sœurs":"ɛs kə ty a de fʁɛʁ e sœʁ","j'ai un frère":"ʒe ɛ̃ fʁɛʁ","j'ai deux frères":"ʒe dø fʁɛʁ","j'ai une sœur":"ʒe yn sœʁ","je n'ai pas de frères et sœurs":"ʒə ne pa də fʁɛʁ e sœʁ","moi aussi":"mwa o.si","qu'est-ce que tu aimes":"kɛs kə ty ɛm","j'aime le café":"ʒɛm lə ka.fe","j'aime le café au lait":"ʒɛm lə ka.fe o lɛ","j'aime les croissants":"ʒɛm le kʁwa.sɑ̃","j'aime les crêpes suzette":"ʒɛm le kʁɛp sy.zɛt","j'aime l'eau":"ʒɛm lo","j'aime la musique":"ʒɛm la my.zik","j'aime voyager":"ʒɛm vwa.ja.ʒe","j'aime cuisiner":"ʒɛm kɥi.zi.ne","il aime cuisiner":"i.lɛm kɥi.zi.ne","j'aime jouer aux jeux vidéo":"ʒɛm ʒwe o ʒø vi.de.o","j'aime les jeux vidéo":"ʒɛm le ʒø vi.de.o","j'aime ça":"ʒɛm sa","je n'aime pas le froid":"ʒə nɛm pa lə fʁwa","je n'aime pas la chaleur":"ʒə nɛm pa la ʃa.lœʁ","je travaille du lundi au vendredi":"ʒə tʁa.vaj dy lœ̃.di o vɑ̃.dʁə.di","je commence à huit heures":"ʒə kɔ.mɑ̃s a ɥi.tœʁ","je commence à sept heures":"ʒə kɔ.mɑ̃s a sɛ.tœʁ","qu'est-ce que tu as fait aujourd'hui":"kɛs kə ty a fɛ o.ʒuʁ.dɥi","j'ai beaucoup travaillé":"ʒe bo.ku tʁa.va.je","je comprends un petit peu le français":"ʒə kɔ̃.pʁɑ̃ ɛ̃ pə.ti pø lə fʁɑ̃.sɛ","je comprends un peu plus maintenant":"ʒə kɔ̃.pʁɑ̃ ɛ̃ pø ply mɛ̃t.nɑ̃","est-ce que tu peux l'écrire, s'il te plaît":"ɛs kə ty pø le.kʁiʁ sil tə plɛ","je les vois là":"ʒə le vwa la","il fait beau":"il fɛ bo","il fait beau aujourd'hui":"il fɛ bo o.ʒuʁ.dɥi","il pleut beaucoup à vancouver":"il plø bo.ku a vɑ̃.ku.vɛʁ","aujourd'hui, je suis content":"o.ʒuʁ.dɥi ʒə sɥi kɔ̃.tɑ̃","aujourd'hui, je suis content(e) parce que j'apprends le français":"o.ʒuʁ.dɥi ʒə sɥi kɔ̃.tɑ̃(t) paʁs kə Hoy estoy contento","j'adore la vie à vancouver":"ʒa.dɔʁ la vi a vɑ̃.ku.vɛʁ","j'ai froid":"ʒe fʁwa","j'ai chaud":"ʒe ʃo","j'ai faim":"ʒe fɛ̃","j'ai soif":"ʒe swaf","j'ai sommeil":"ʒe sɔ.mɛj","je suis fatigué":"ʒə sɥi fa.ti.ge","je voudrais un café, s'il vous plaît":"ʒə vu.dʁɛ ɛ̃ ka.fe sil vu plɛ","je voudrais de l'eau":"ʒə vu.dʁɛ də lo","c'est combien":"sɛ kɔ̃.bjɛ̃","où sont les toilettes":"u sɔ̃ le twa.lɛt","tu veux un café":"ty vø ɛ̃ ka.fe","oui, avec plaisir":"wi a.vɛk plɛ.ziʁ","oui, s'il vous plaît":"wi sil vu plɛ","non, merci":"nɔ̃ mɛʁ.si","non, je ne veux pas de café":"nɔ̃ ʒə nə vø pa də ka.fe","non, je n'en veux pas":"nɔ̃ ʒə nɑ̃ vø pa","qu'est-ce que tu veux manger":"kɛs kə ty vø mɑ̃.ʒe","je veux manger une crêpe":"ʒə vø mɑ̃.ʒe yn kʁɛp","je préfère le thé":"ʒə pʁe.fɛʁ lə te","j'aime manger du chocolat":"ʒɛm mɑ̃.ʒe dy ʃɔ.kɔ.la","qu'est-ce que tu n'aimes pas":"kɛs kə ty nɛm pa","hier soir":"jɛʁ swaʁ","hier, j'ai travaillé":"jɛʁ ʒe tʁa.va.je","j'ai mangé au restaurant":"ʒe mɑ̃.ʒe o ʁɛs.to.ʁɑ̃","j'ai cuisiné hier soir":"ʒe kɥi.zi.ne jɛʁ swaʁ","j'ai regardé un film":"ʒe ʁə.ɡaʁ.de ɛ̃ film","j'ai joué aux jeux vidéo":"ʒe ʒwe o ʒø vi.de.o","j'ai bien dormi":"ʒe bjɛ̃ dɔʁ.mi","je vais cuisiner ce soir":"ʒə vɛ kɥi.zi.ne sə swaʁ","qu'est-ce que tu vas faire demain":"kɛs kə ty va fɛʁ də.mɛ̃","demain, je vais travailler":"də.mɛ̃ ʒə vɛ tʁa.va.je","je travaille demain":"ʒə tʁa.vaj də.mɛ̃","je pense que":"ʒə pɑ̃s kə","je pense que oui":"ʒə pɑ̃s kə wi","peut-être":"pø.tɛtʁ","montréal est plus grande que vancouver":"mɔ̃.ʁe.al ɛ ply ɡʁɑ̃d kə vɑ̃.ku.vɛʁ","je ne sais pas":"ʒə nə sɛ pa","comment on dit « ___ » en français":"kɔ.mɑ̃ ɔ̃ di ɑ̃ fʁɑ̃.sɛ","plus lentement, s'il vous plaît":"ply lɑ̃t.mɑ̃ sil vu plɛ","je comprends":"ʒə kɔ̃.pʁɑ̃","je parle un peu français":"ʒə paʁl ɛ̃ pø fʁɑ̃.sɛ","regarde":"ʁə.ɡaʁd","c'est difficile, mais c'est possible":"sɛ di.fi.sil mɛ sɛ pɔ.sibl","bonne journée":"bɔn ʒuʁ.ne","bonne soirée":"bɔn swa.ʁe","à demain":"a də.mɛ̃","qu'est-ce que tu fais ce week-end":"kɛs kə ty fɛ sə wi.kɛnd","j'ai beaucoup de choses à faire":"ʒe bo.ku də ʃoz a fɛʁ","je vais au parc":"ʒə vɛ o paʁk","je fais une randonnée":"ʒə fɛ yn ʁɑ̃.dɔ.ne","j'aime la forêt":"ʒɛm la fɔ.ʁɛ","je vais au cinéma":"ʒə vɛ o si.ne.ma","je vais au restaurant":"ʒə vɛ o ʁɛs.to.ʁɑ̃","je reste à la maison":"ʒə ʁɛst a la mɛ.zɔ̃","tu veux venir avec moi":"ty vø və.niʁ a.vɛk mwa","on va au restaurant ce soir":"ɔ̃ va o ʁɛs.to.ʁɑ̃ sə swaʁ","ça te dit":"sa tə di","bonne idée":"bɔn i.de","pourquoi pas":"puʁ.kwa pa","je ne peux pas":"ʒə nə pø pa","je n'ai pas le temps":"ʒə ne pa lə tɑ̃","peut-être une autre fois":"pø.tɛtʁ yn otʁ fwa","on se retrouve à quelle heure":"ɔ̃ sə ʁə.tʁuv a kɛl œʁ","à sept heures":"a sɛ.tœʁ","à quatorze heures":"a ka.tɔʁ.z‿œʁ","à quatorze heures dix":"a ka.tɔʁ.z‿œʁ dis","à quinze heures":"a kɛ̃.z‿œʁ","à deux heures de l'après-midi":"a dø.z‿œʁ də la.pʁɛ.mi.di","à quelle heure ça commence":"a kɛl œʁ sa kɔ.mɑ̃s","à quelle heure ça ferme":"a kɛl œʁ sa fɛʁm","c'est où":"sɛ u","combien ça coûte":"kɔ̃.bjɛ̃ sa kut","c'est gratuit":"sɛ ɡʁa.tɥi","il faut réserver":"il fo ʁe.zɛʁ.ve","est-ce que je peux payer par carte":"ɛs kə ʒə pø pe.je paʁ kaʁt","il faut se coucher tôt":"il fo sə ku.ʃe to","il faut pratiquer le français tous les jours":"il fo pʁa.ti.ke lə fʁɑ̃.sɛ tu le ʒuʁ","la nourriture est bonne, mais ce n'est pas la meilleure":"la nu.ʁi.tyʁ ɛ bɔn mɛ sə nɛ pa la mɛ.jœʁ","nous sommes en vacances dans un complexe hôtelier à cancún":"nu sɔm.z‿ɑ̃ va.kɑ̃s dɑ̃.z‿ɛ̃ kɔ̃.plɛks o.tə.lje a kɑ̃.kun","ils sont en vacances dans un complexe hôtelier à cancún":"il sɔ̃.t‿ɑ̃ va.kɑ̃s dɑ̃.z‿ɛ̃ kɔ̃.plɛks o.tə.lje a kɑ̃.kun","je peux voir qu'il fait beau":"ʒə pø vwaʁ kil fɛ bo","hier, il a plu":"jɛʁ il a ply","je voudrais réserver une table":"ʒə vu.dʁɛ ʁe.zɛʁ.ve yn tabl","pour deux personnes":"puʁ dø pɛʁ.sɔn","qu'est-ce que vous recommandez":"kɛs kə vu ʁə.kɔ.mɑ̃.de","qu'est-ce que vous recommandez sur le menu":"kɛs kə vu ʁə.kɔ.mɑ̃.de syʁ lə mə.ny","je prends le poulet":"ʒə pʁɑ̃ lə pu.lɛ","c'est délicieux":"sɛ de.li.sjø","l'addition, s'il vous plaît":"la.di.sjɔ̃ sil vu plɛ","je pense que c'est bon":"ʒə pɑ̃s kə sɛ bɔ̃","je pense que c'est bon parce qu'on peut lire les phrases":"ʒə pɑ̃s kə sɛ bɔ̃ paʁs kɔ̃ pø liʁ le fʁɑz","c'est pas parfait":"sɛ pa paʁ.fɛ","ce n'est pas parfait":"sə nɛ pa paʁ.fɛ","c'est abusé":"sɛ a.by.ze","tout est plus stable maintenant":"tu.t‿ɛ ply stabl mɛ̃t.nɑ̃","c'est la même chose":"sɛ la mɛm ʃoz","ça aide beaucoup":"sa ɛd bo.ku","qu'est-ce que c'est":"kɛs kə sɛ","ne t'inquiète pas":"nə tɛ̃.kjɛt pa","on l'utilise beaucoup":"ɔ̃ ly.ti.liz bo.ku","je suis en vacances":"ʒə sɥi.z‿ɑ̃ va.kɑ̃s","quelle heure est-il":"kɛl œʁ ɛ.t‿il","quel temps fait-il à vancouver":"kɛl tɑ̃ fɛ.t‿il a vɑ̃.ku.vɛʁ","tu travailles de quelle heure à quelle heure":"ty tʁa.vaj də kɛl œʁ a kɛl œʁ","de quelle heure à quelle heure tu travailles":"də kɛl œʁ a kɛl œʁ ty tʁa.vaj","je travaille de huit heures à seize heures":"ʒə tʁa.vaj də ɥi.tœʁ a sɛ.zœʁ","je travaille de huit heures à quinze heures, par exemple":"ʒə tʁa.vaj də ɥi.tœʁ a kɛ̃.zœʁ paʁ ɛɡ.zɑ̃pl","je travaille de huit heures à quatre heures de l'après-midi":"ʒə tʁa.vaj də ɥi.tœʁ a ka.tʁœʁ də la.pʁɛ.mi.di","à quelle heure tu finis de travailler":"a kɛl œʁ ty fi.ni də tʁa.va.je","je finis à seize heures":"ʒə fi.ni a sɛ.zœʁ","je finis à quatre heures de l'après-midi":"ʒə fi.ni a ka.tʁœʁ də la.pʁɛ.mi.di","depuis quand tu habites à vancouver":"də.pɥi kɑ̃ ty a.bit a vɑ̃.ku.vɛʁ","j'habite à vancouver depuis deux mille vingt-cinq":"ʒa.bit a vɑ̃.ku.vɛʁ də.pɥi dø mil vɛ̃t.sɛ̃k","j'habite à vancouver depuis deux ans":"ʒa.bit a vɑ̃.ku.vɛʁ də.pɥi dø zɑ̃","depuis quand tu apprends le français":"də.pɥi kɑ̃ ty a.pʁɑ̃ lə fʁɑ̃.sɛ","j'apprends le français depuis deux semaines":"ʒa.pʁɑ̃ lə fʁɑ̃.sɛ də.pɥi dø sə.mɛn","j'apprends le français depuis trois semaines":"ʒa.pʁɑ̃ lə fʁɑ̃.sɛ də.pɥi tʁwa sə.mɛn","j'apprends le français depuis deux mois":"ʒa.pʁɑ̃ lə fʁɑ̃.sɛ də.pɥi dø mwa","à quelle heure tu te lèves":"a kɛl œʁ ty tə lɛv","je me lève à six heures":"ʒə mə lɛv a si.zœʁ","je me lève à sept heures":"ʒə mə lɛv a sɛ.tœʁ","à quelle heure tu te couches":"a kɛl œʁ ty tə kuʃ","je me couche à dix heures":"ʒə mə kuʃ a di.zœʁ","je me couche à vingt et une heures":"ʒə mə kuʃ a vɛ̃ te y.nœʁ","est-ce que tu fais du sport":"ɛs kə ty fɛ dy spɔʁ","oui, je fais du sport souvent":"wi ʒə fɛ dy spɔʁ su.vɑ̃","je fais du sport deux fois par semaine":"ʒə fɛ dy spɔʁ dø fwa paʁ sə.mɛn","je fais du sport moins que gonzalo":"ʒə fɛ dy spɔʁ mwɛ̃ kə ɡɔ̃.za.lo","je fais du vélo de montagne chaque fin de semaine":"ʒə fɛ dy ve.lo də mɔ̃.taɲ ʃak fɛ̃ də sə.mɛn","quel sport tu fais":"kɛl spɔʁ ty fɛ","je m'entraîne deux fois par semaine":"ʒə mɑ̃.tʁɛn dø fwa paʁ sə.mɛn","je joue aux jeux vidéo":"ʒə ʒu o ʒø vi.de.o","je joue du piano":"ʒə ʒu dy pja.no","je joue de la guitare":"ʒə ʒu də la ɡi.taʁ","je joue un peu de la guitare":"ʒə ʒu ɛ̃ pø də la ɡi.taʁ","j'aime vancouver parce que c'est beau":"ʒɛm vɑ̃.ku.vɛʁ paʁs kə sɛ bo","je suis d'accord":"ʒə sɥi da.kɔʁ","c'est similaire":"sɛ si.mi.lɛʁ","mon travail est difficile, mais intéressant":"mɔ̃ tʁa.vaj ɛ di.fi.sil mɛ ɛ̃.te.ʁɛ.sɑ̃","à quelle heure est l'anniversaire":"a kɛl œʁ ɛ la.ni.vɛʁ.sɛʁ","il est à quatorze heures":"il ɛ a ka.tɔʁ.zœʁ","c'est une fête d'anniversaire":"sɛ.t‿yn fɛt da.ni.vɛʁ.sɛʁ","tu préfères habiter à la ville ou à la campagne":"ty pʁe.fɛʁ a.bi.te a la vil u a la kɑ̃.paɲ","je voudrais habiter dans une petite ville à la campagne":"ʒə vu.dʁɛ a.bi.te dɑ̃.z‿yn pə.tit vil a la kɑ̃.paɲ","je préfère habiter à la campagne":"ʒə pʁe.fɛʁ a.bi.te a la kɑ̃.paɲ","il faut pratiquer le français":"il fo pʁa.ti.ke lə fʁɑ̃.sɛ","tu te souviens":"ty tə su.vjɛ̃","un, deux, trois, quatre, cinq, six, sept, huit, neuf, dix":"ɛ̃ dø tʁwa katʁ sɛ̃k sis sɛt ɥit nœf dis","quel est ton numéro de téléphone":"kɛl ɛ tɔ̃ ny.me.ʁo də te.le.fɔn","mon numéro de téléphone, c'est le deux, trois, six, huit, six, six, cinq, six, huit, sept":"mɔ̃ ny.me.ʁo də te.le.fɔn sɛ lə dø tʁwa sis ɥit sis sis sɛ̃k sis ɥit sɛt","mon numéro de téléphone, c'est le deux, trois, six, neuf, sept, un, zéro, sept, huit, quatre":"mɔ̃ ny.me.ʁo də te.le.fɔn sɛ lə dø tʁwa sis nœf sɛt ɛ̃ ze.ʁo sɛt ɥit katʁ","je voudrais un verre d'eau, s'il vous plaît":"ʒə vu.dʁɛ ɛ̃ vɛʁ do sil vu plɛ","j'aimerais un verre de vin chilien, s'il vous plaît":"ʒɛm.ʁɛ ɛ̃ vɛʁ də vɛ̃ ʃi.ljɛ̃ sil vu plɛ","je voudrais le poulet avec du riz":"ʒə vu.dʁɛ lə pu.lɛ a.vɛk dy ʁi","j'aimerais la soupe du jour":"ʒɛm.ʁɛ la sup dy ʒuʁ","pour moi, le saumon":"puʁ mwa lə so.mɔ̃","et pour vous":"e puʁ vu","un jus d'orange":"ɛ̃ ʒy do.ʁɑ̃ʒ","les pâtes":"le pat","la salade":"la sa.lad","un steak-frites":"ɛ̃ stɛk fʁit","le dessert":"lə de.sɛʁ","il faut boire de l'eau":"il fo bwaʁ də lo","il faut manger des légumes":"il fo mɑ̃.ʒe de le.gym","il faut faire du sport":"il fo fɛʁ dy spɔʁ","il faut écouter les audios tous les jours":"il fo e.ku.te le zo.djo tu le ʒuʁ","il ne faut pas être en retard":"il nə fo pa ɛtʁ ɑ̃ ʁə.taʁ","il faut parler français pour obtenir la résidence permanente":"il fo paʁ.le fʁɑ̃.sɛ puʁ ɔp.tə.niʁ la ʁe.zi.dɑ̃s pɛʁ.ma.nɑ̃t"};
+const KEY="flashcards-fr-custom";
+let custom=[];
+try{custom=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){custom=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(custom))}catch(e){}}
+let grp="Todas",crs="Todas",list=[],i=0,back=false,rank=null;
+const $=id=>document.getElementById(id);
+function all(){return B2.concat(B,custom)}
+function build(){
+  list=all().filter(c=>(crs==="Todas"||cc(c)===crs)&&(grp==="Todas"||c.g===grp));
+  if(rank)list.sort((x,y)=>(rank.get(x)||0)-(rank.get(y)||0));
+  if(i>=list.length)i=0;
+}
+function chips(){
+  const cs=C.filter(x=>x==="Todas"||all().some(c=>cc(c)===x));
+  $("cchips").innerHTML="";
+  cs.forEach(x=>{const b=document.createElement("button");b.className="chip"+(x===crs?" on":"");b.textContent=x==="Todas"?"Todos los cursos":x;b.onclick=()=>{crs=x;grp="Todas";i=0;back=false;render()};$("cchips").appendChild(b)});
+  const gs=["Todas",...new Set(all().filter(c=>crs==="Todas"||cc(c)===crs).map(c=>c.g))];
+  $("chips").innerHTML="";
+  gs.forEach(g=>{const b=document.createElement("button");b.className="chip"+(g===grp?" on":"");b.textContent=g;b.onclick=()=>{grp=g;i=0;back=false;render()};$("chips").appendChild(b)});
+  $("gl").innerHTML=gs.filter(g=>g!=="Todas").map(g=>"<option value=\""+g+"\">").join("");
+}
+function speak(t){
+  const st=$("st");
+  if(!("speechSynthesis" in window)){st.textContent="Ce navigateur n’a pas de voix intégrée. Essaie Safari ou Chrome.";return}
+  const ss=speechSynthesis;
+  const go=()=>{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.9;
+    const vs=ss.getVoices();const v=vs.find(v=>(v.lang||"").replace("_","-").toLowerCase().startsWith("fr"));
+    if(v)u.voice=v;else if(vs.length)st.textContent="Aucune voix française installée : ajoute-la dans les réglages du téléphone (voix ou langue).";
+    u.onerror=e=>{st.textContent="Lecture impossible ("+(e.error||"error")+")."};
+    u.onstart=()=>{st.textContent=""};
+    ss.resume();ss.speak(u)};
+  try{ss.cancel();setTimeout(go,60)}catch(e){st.textContent="Erreur audio."}
+}
+const GF={"Opinar y reaccionar":"Opinions et réactions","La hora y el clima":"L’heure et la météo","Mi horario":"Mon emploi du temps","Depuis":"Depuis","Mi rutina":"Ma routine","Deporte":"Sport","Pasatiempos":"Loisirs et musique","Opiniones":"Opinions et accord","Cumpleaños":"L’anniversaire","Ciudad o campo":"Ville ou campagne","Números":"Chiffres et nombres","Restaurante":"Au restaurant","Il faut + verbo":"Il faut + verbe","Saludar":"Salutations","Presentarse":"Se présenter","Origen y vivienda":"Origine et logement","Trabajo":"Travail","Idiomas y objetivo":"Langues et objectif","Supervivencia y cierre":"Survie et conclusion","Cortesía y disculpas":"Politesse et excuses","Edad y familia":"Âge et famille","Lo que me gusta y lo que no":"Ce que j’aime et ce que je n’aime pas","Trabajo y mi día":"Travail et ma journée","Entender y pedir ayuda":"Comprendre et demander de l’aide","El clima y cómo estoy":"Météo et comment je vais","Cómo me siento":"Comment je me sens","Pedir y ofrecer":"Demander et offrir","Ayer y mañana":"Hier et demain","Opinar":"Donner son avis","Despedirse":"Prendre congé","Planes del fin de semana":"Projets du week-end","Invitar y responder":"Inviter et répondre","La hora":"L’heure","Pedir información":"Demander des informations","Vacaciones y clima":"Vacances et météo","En el restaurante":"Au restaurant","Mis frases":"Mes phrases"};
+const FG=g=>GF[g]||g;
+const FC=x=>x==="Mías"?"Mes phrases":x.replace("Clase","Cours");
+const openC={};
+function drawer(){
+  const d=$("dlist");d.innerHTML="";
+  const add=(txt,cls,fn)=>{const b=document.createElement("button");b.className=cls;b.textContent=txt;b.onclick=fn;d.appendChild(b)};
+  const sel=(c,g)=>{crs=c;grp=g;i=0;back=false;$("nav").classList.remove("on");render()};
+  add("Tout voir ("+all().length+")","mi"+(crs==="Todas"?" on":""),()=>sel("Todas","Todas"));
+  C.filter(x=>x!=="Todas"&&all().some(c=>cc(c)===x)).forEach(x=>{
+    const n=all().filter(c=>cc(c)===x);
+    add((openC[x]?"▾ ":"▸ ")+FC(x),"mi"+(crs===x?" on":""),()=>{openC[x]=!openC[x];drawer()});
+    if(openC[x]){add("Voir tout ("+n.length+")","mi sub"+(crs===x&&grp==="Todas"?" on":""),()=>sel(x,"Todas"));
+      [...new Set(n.map(c=>c.g))].forEach(g=>add(FG(g),"mi sub"+(crs===x&&grp===g?" on":""),()=>sel(x,g)))}
+  });
+}
+function render(){
+  build();chips();drawer();
+  const c=list[i];
+  const card=$("card");
+  if(!c){card.className="card";card.innerHTML="<div class=\"t\">Aucune carte</div>";$("prac").style.display="none";$("pos").textContent="0 / 0";$("grp").textContent="";return}
+  $("pos").textContent=(i+1)+" / "+list.length;$("grp").textContent=FC(cc(c))+" · "+FG(c.g);
+  const st=back|0;
+  card.className="card"+(st===2?" back":"");
+  card.innerHTML="";
+  const mk=(tag,cls,txt)=>{const x=document.createElement(tag);x.className=cls;x.textContent=txt;card.appendChild(x);return x};
+  const spk=()=>{const x=mk("button","spk","🔊 Écouter");x.onclick=ev=>{ev.stopPropagation();speak(c.f)}};
+  mk("div","hint","Étape "+(st+1)+" / 3 · "+["Écoute et répète","Lis et compare","Écris la phrase"][st]);
+  if(st===0){mk("div","t","🎧");spk()}
+  else if(st===1){mk("div","t",c.f);const ip=IPA[nz(c.f)];if(ip)mk("div","ipa","/"+ip+"/");spk()}
+  else mk("div","t",c.s);
+  mk("div","hint",["Touche la carte : voir le texte","Touche la carte : voir l’espagnol","Touche la carte : recommencer"][st]);
+  $("del").style.display=custom.includes(c)?"":"none";
+  $("prac").style.display=st===2?"":"none";$("ans").value="";$("res").textContent="";
+}
+function go(d){if(!list.length)return;i=(i+d+list.length)%list.length;back=false;render()}
+$("card").onclick=()=>{back=((back|0)+1)%3;render()};
+$("flip").onclick=()=>{back=((back|0)+1)%3;render()};
+$("prev").onclick=()=>go(-1);
+$("next").onclick=()=>go(1);
+$("shuf").onclick=()=>{rank=new Map();all().forEach(c=>rank.set(c,Math.random()));i=0;back=false;render()};
+$("del").onclick=()=>{const c=list[i];const k=custom.indexOf(c);if(k>-1){custom.splice(k,1);save();back=false;render()}};
+$("add").onclick=()=>{
+  const f=$("nf").value.trim(),s=$("ns").value.trim(),g=$("ng").value.trim()||"Mes phrases";
+  if(!f||!s){$("msg").textContent="Écris la phrase en français et sa traduction.";return}
+  custom.push({g,f,s,c:"Mías"});save();
+  $("nf").value="";$("ns").value="";
+  crs="Mías";grp=g;i=all().filter(c=>cc(c)==="Mías"&&c.g===g).length-1;back=false;
+  $("msg").textContent="Carte ajoutée ✓";render();
+};
+function chk(){const c=list[i];if(!c)return;const o=$("res"),a=nz($("ans").value),r=nz(c.f),b=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  if(!a){o.textContent="Écris d’abord la phrase.";return}
+  o.textContent=a===r?"✅ Bien !":b(a)===b(r)?"🟡 Presque : vérifie les accents. Correct : "+c.f:"❌ Faux. Correct : "+c.f}
+$("chk").onclick=chk;$("ans").onkeydown=e=>{if(e.key==="Enter")chk()};
+$("menu").onclick=()=>$("nav").classList.add("on");$("scrim").onclick=()=>$("nav").classList.remove("on");
+try{speechSynthesis.getVoices()}catch(e){}
+render();
+</script>
+</body>
+</html>
