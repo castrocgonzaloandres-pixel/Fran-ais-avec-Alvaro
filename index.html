@@ -32,6 +32,7 @@ header{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
 .hint{font-size:13px;color:var(--mut)}
 .ipa{font-size:13px;color:var(--mut);margin-top:-8px;font-family:"Noto Sans","Segoe UI",system-ui,sans-serif}
 #prac{margin-top:12px}
+.ipalink{display:block;margin-top:12px;text-align:center;text-decoration:none;border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:12px;padding:12px;font-size:15px}
 .card.c0{background:var(--ca)}
 .card.c1{background:var(--cb)}
 .num{font-size:22px;font-weight:700;color:var(--acc)}
@@ -80,7 +81,8 @@ input{width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border:1px so
 <button class="b p" id="flip">Étape ›</button>
 <button class="b" id="next">Suivant →</button>
 </div>
-<div class="row"><button class="b" id="shuf">🔀 Mélanger</button><button class="b" id="del">🗑 Supprimer (perso)</button></div>
+<a class="ipalink" href="https://www.internationalphoneticassociation.org/IPAcharts/IPA_charts_TI/IPA_charts_TI.html#eng" target="_blank" rel="noopener">IPA</a>
+<div hidden><div class="row"><button class="b" id="shuf">🔀 Mélanger</button><button class="b" id="del">🗑 Supprimer (perso)</button></div>
 <details>
 <summary>＋ Ajouter une phrase</summary>
 <input id="nf" placeholder="Phrase en français">
@@ -90,6 +92,7 @@ input{width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border:1px so
 <div class="row"><button class="b p" id="add">Ajouter la carte</button></div>
 <div class="msg" id="msg">Les cartes ajoutées sont enregistrées dans ce navigateur.</div>
 </details>
+</div>
 </div>
 </main>
 <script>
@@ -173,10 +176,10 @@ const B=[
 [12,"Il ne faut pas être en retard.","No hay que llegar tarde"],
 [12,"Il faut parler français pour obtenir la résidence permanente.","Hay que hablar francés para obtener la residencia permanente"],
 [12,"Il faut se coucher tôt.","Hay que acostarse temprano"]
-].map(([g,f,s])=>({g:G[g],f,s,c:"Clase 5-6"}));
+].map(([g,f,s],ix)=>({g:G[g],f,s,c:"Clase 5-6",a:"audio/c56/"+String(ix<60?ix+1:ix+3).padStart(3,"0")+".mp3"}));
 const C=["Todas","Clase 1","Clase 2","Clase 3","Clase 4","Clase 5-6","Mías"];
 const cc=c=>c.c||"Mías";
-const AUD={"Clase 1":"c1"},NOA={"Clase 1":[17]};
+const AUD={"Clase 1":"c1","Clase 2":"c2","Clase 3":"c3","Clase 4":"c4"},NOA={"Clase 1":[17]};
 function P(c,t){let g="",n=0;return t.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{if(x[0]==="#"){g=x.slice(1);return null}const [f,s]=x.split("|");n++;return{g,c,f,s,a:AUD[c]&&!(NOA[c]||[]).includes(n)?"audio/"+AUD[c]+"/"+String(n).padStart(3,"0")+".mp3":null}}).filter(Boolean)}
 const B2=[].concat(P("Clase 1",`#Saludar
 Bonjour !|Hola / Buenos días
@@ -434,7 +437,7 @@ function saveD(){try{localStorage.setItem("flashcards-fr-done",JSON.stringify(do
 function saveS(){try{if(!home)pos[crs+"|"+grp]=i;localStorage.setItem("flashcards-fr-state",JSON.stringify({home,crs,grp,i,pos}))}catch(e){}}
 function homeR(){
   const h=$("home");h.innerHTML="";
-  const tl=C.filter(x=>x!=="Todas").concat(["Todas"]);
+  const tl=C.filter(x=>/^Clase /.test(x));
   tl.forEach((k,j)=>{const n=all().filter(c=>k==="Todas"||cc(c)===k).length;
     const b=document.createElement("button");b.className="tile t"+(j%2);
     const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=txt;b.appendChild(e)};
