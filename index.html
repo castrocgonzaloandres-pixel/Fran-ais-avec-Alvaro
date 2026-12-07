@@ -199,7 +199,7 @@ const B=[
 ].map(([g,f,s],ix)=>({g:G[g],f,s,c:"Clase 5-6",a:"c56/"+String(ix<60?ix+1:ix+3).padStart(3,"0")+".mp3"}));
 const C=["Todas","Clase 1","Clase 2","Clase 3","Clase 4","Clase 5-6","Mías"];
 const cc=c=>c.c||"Mías";
-const AUD={"Clase 1":"c1","Clase 2":"c2","Clase 3":"c3","Clase 4":"c4"},NOA={"Clase 1":[17]};
+const AUD={"Clase 1":"c1","Clase 2":"c2","Clase 3":"c3","Clase 4":"c4"},NOA={"Clase 1":[17],"Clase 4":[5]};
 function P(c,t){let g="",n=0;return t.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{if(x[0]==="#"){g=x.slice(1);return null}const [f,s]=x.split("|");n++;return{g,c,f,s,a:AUD[c]&&!(NOA[c]||[]).includes(n)?AUD[c]+"/"+String(n).padStart(3,"0")+".mp3":null}}).filter(Boolean)}
 const B2=[].concat(P("Clase 1",`#Saludar
 Bonjour !|Hola / Buenos días
