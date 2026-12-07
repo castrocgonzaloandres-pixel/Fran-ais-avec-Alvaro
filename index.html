@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cartes · Français</title>
+<title>Français · Phrases</title>
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1d2430;--mut:#6b7280;--acc:#1f5fbf;--acc2:#e8f0fd;--ca:#e8f0fd;--cb:#e6f4ea;--bd:#dcd8cf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1e232b;--ink:#eceff4;--mut:#9aa3b2;--acc:#7aa8f0;--acc2:#24303f;--ca:#24303f;--cb:#22362c;--bd:#333a45}}
@@ -21,7 +21,9 @@ header{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
 .mi{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:11px 10px;border-radius:10px;cursor:pointer}
 .mi.sub{padding-left:28px;font-size:14px;color:var(--mut)}
 .mi.on{background:var(--acc2);color:var(--acc);font-weight:600}
-#cchips,#chips{display:none}
+#cchips,#chips,#menu{display:none}
+.pfront{display:flex;gap:8px;align-items:center;width:100%}
+.pback{width:100%}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
 .chip{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -47,6 +49,21 @@ header{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
 .pb i{display:block;height:100%;background:var(--acc)}
 .vocab{grid-column:1/-1;text-align:center;font-size:14px;color:var(--mut);padding:2px 0 4px;pointer-events:none;user-select:none}
 .tile.t0{background:var(--ca)}
+#mainp,#lview{display:none}
+#mainp{grid-template-columns:1fr 1fr;gap:12px}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.lt{font-size:18px;font-weight:700;margin:12px 0 8px}
+.gblk{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:12px;padding:14px;font:inherit;cursor:pointer;margin-bottom:8px}
+.gblk small{color:var(--mut)}
+.prow{display:flex;gap:8px;align-items:center;border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:10px 12px;margin:0 0 8px 10px}
+.pl{flex:1;min-width:0}
+.pf{font-weight:600;font-size:16px}
+.pi{font-size:12px;color:var(--mut)}
+.pm{font-size:14px;color:var(--acc);margin-top:4px}
+.pb2{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.pb2 button{border:1px solid var(--bd);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 9px;font-size:13px;cursor:pointer}
+.stars{display:flex;flex:none}
+.stars button{border:0;background:none;color:#e0a100;font-size:20px;padding:0 1px;cursor:pointer}
 .tile.t1{background:var(--cb)}
 .num.sm{font-size:15px;font-weight:600;color:var(--mut)}
 #res{font-size:15px;color:var(--ink)}
@@ -62,8 +79,10 @@ input{width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border:1px so
 </head>
 <body>
 <main>
-<header><button id="menu" aria-label="Menu">☰</button><h1>🇫🇷 Cartes · Français</h1></header>
+<header><button id="menu" aria-label="Menu">☰</button><h1>🇫🇷 Français · Phrases</h1></header>
 <div id="nav"><div id="scrim"></div><nav id="panel"><div id="dlist"></div></nav></div>
+<div id="mainp"></div>
+<div id="lview"></div>
 <div id="home"></div>
 <div id="study">
 <div class="chips" id="cchips"></div>
@@ -377,9 +396,9 @@ const KEY="flashcards-fr-custom";
 let custom=[];
 try{custom=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){custom=[]}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(custom))}catch(e){}}
-let grp="Todas",crs="Todas",list=[],i=0,back=false,rank=null,home=true;
+let grp="Todas",crs="Todas",list=[],i=0,back=false,rank=null,home=true,main=false,lv={k:"menu"};
 let pos={};
-try{const S=JSON.parse(localStorage.getItem("flashcards-fr-state")||"{}");if(S.crs&&C.includes(S.crs))crs=S.crs;if(S.grp)grp=S.grp;if(typeof S.i==="number")i=S.i;if(S.home===false)home=false;if(S.pos)pos=S.pos}catch(e){}
+try{const S=JSON.parse(localStorage.getItem("flashcards-fr-state")||"{}");if(S.crs&&C.includes(S.crs))crs=S.crs;if(S.grp)grp=S.grp;if(typeof S.i==="number")i=S.i;if(S.home===false){home=false;main=false}if(S.pos)pos=S.pos}catch(e){}
 const $=id=>document.getElementById(id);
 function all(){return B2.concat(B,custom)}
 function build(){
@@ -421,8 +440,8 @@ const openC={};
 function drawer(){
   const d=$("dlist");d.innerHTML="";
   const add=(txt,cls,fn)=>{const b=document.createElement("button");b.className=cls;b.textContent=txt;b.onclick=fn;d.appendChild(b)};
-  const sel=(c,g)=>{crs=c;grp=g;i=pos[c+"|"+g]||0;back=false;home=false;$("nav").classList.remove("on");render()};
-  add("🏠 Accueil","mi"+(home?" on":""),()=>{home=true;$("nav").classList.remove("on");render()});
+  const sel=(c,g)=>{crs=c;grp=g;i=pos[c+"|"+g]||0;back=false;home=false;main=false;lv=null;$("nav").classList.remove("on");render()};
+  add("🏠 Accueil","mi"+(home?" on":""),()=>{home=true;main=true;lv=null;$("nav").classList.remove("on");render()});
   add("Tout voir ("+all().length+")","mi"+(crs==="Todas"?" on":""),()=>sel("Todas","Todas"));
   C.filter(x=>x!=="Todas"&&all().some(c=>cc(c)===x)).forEach(x=>{
     const n=all().filter(c=>cc(c)===x);
@@ -433,8 +452,8 @@ function drawer(){
 }
 const DESC={"Clase 1":"Salutations, se présenter, origine, travail, langues et objectif.","Clase 2":"Politesse, âge et famille, ce que j’aime, ma journée de travail.","Clase 3":"Météo et sensations, demander et offrir, hier et demain, donner son avis.","Clase 4":"Week-end, inviter et répondre, l’heure, informations, restaurant.","Clase 5-6":"Opinions, horaires, depuis, routine, sport, loisirs, « il faut ».","Mías":"Tes propres phrases.","Todas":"Toutes les cartes."};
 let done={};
-try{done=JSON.parse(localStorage.getItem("flashcards-fr-done")||"{}")}catch(e){}
-function saveD(){try{localStorage.setItem("flashcards-fr-done",JSON.stringify(done))}catch(e){}}
+try{done=JSON.parse(localStorage.getItem("flashcards-fr-done2")||"{}")}catch(e){}
+function saveD(){try{localStorage.setItem("flashcards-fr-done2",JSON.stringify(done))}catch(e){}}
 function saveS(){try{if(!home)pos[crs+"|"+grp]=i;localStorage.setItem("flashcards-fr-state",JSON.stringify({home,crs,grp,i,pos}))}catch(e){}}
 function homeR(){
   const h=$("home");h.innerHTML="";
@@ -446,18 +465,89 @@ function homeR(){
     const d=all().filter(c=>(k==="Todas"||cc(c)===k)&&done[cc(c)+"|"+nz(c.f)]).length;
     mk("b","",k==="Todas"?"Tout voir":FC(k));mk("span","n",d+" / "+n+" carte"+(n>1?"s":""));mk("span","d",DESC[k]);
     const pb=document.createElement("div");pb.className="pb";const pf=document.createElement("i");pf.style.width=(n?d/n*100:0)+"%";pb.appendChild(pf);b.appendChild(pb);
-    b.onclick=()=>{crs=k;grp="Todas";i=pos[k+"|Todas"]||0;back=false;home=false;render()};h.appendChild(b)});
+    b.onclick=()=>{crs=k;grp="Todas";i=pos[k+"|Todas"]||0;back=false;home=false;main=false;lv=null;render()};h.appendChild(b)});
+}
+let stars={};
+try{stars=JSON.parse(localStorage.getItem("flashcards-fr-stars")||"{}")}catch(e){}
+function saveSt(){try{localStorage.setItem("flashcards-fr-stars",JSON.stringify(stars))}catch(e){}}
+const ck=c=>cc(c)+"|"+nz(c.f);
+function E(par,tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;par.appendChild(e);return e}
+function bigTile(par,j,title,top,desc,frac,fn){const b=E(par,"button","tile t"+(j%2));E(b,"b","",title);E(b,"span","n",top);E(b,"span","d",desc);if(frac!=null){const pb=E(b,"div","pb");E(pb,"i").style.width=(frac*100)+"%"}b.onclick=fn}
+function sfrac(L){let t=0,f=0;L.forEach(c=>{const v=stars[ck(c)]||0;t+=v;if(v===5)f++});return{n:L.length,f:f,fr:L.length?t/(5*L.length):0}}
+function pick5(){
+  const pool=all().map(c=>({c,w:5-(stars[ck(c)]||0)}));const out=[];
+  for(let k=0;k<5&&pool.length;k++){
+    const tot=pool.reduce((a,x)=>a+x.w,0);let idx;
+    if(tot<=0)idx=Math.floor(Math.random()*pool.length);
+    else{let r=Math.random()*tot;idx=pool.findIndex(x=>(r-=x.w)<0);if(idx<0)idx=pool.length-1}
+    out.push(pool.splice(idx,1)[0].c);
+  }
+  return out;
+}
+function rowEl(par,c,tag){
+  const r=E(par,"div","prow"),F=E(r,"div","pfront"),Bk=E(r,"div","pback"),L=E(F,"div","pl");
+  Bk.style.display="none";
+  if(tag)E(L,"div","pi",FC(cc(c))+" · "+FG(c.g));
+  E(L,"div","pf",c.f);
+  const ip=IPA[nz(c.f)];if(ip)E(L,"div","pi","/"+ip+"/");
+  const m=E(L,"div","pm","");m.style.display="none";
+  const bs=E(L,"div","pb2"),bm=E(bs,"button","","Voir le sens"),bl=E(bs,"button","","🔊 Écouter"),bw=E(bs,"button","","✍️ Écrire");
+  bm.onclick=()=>{const o=m.style.display==="none";m.style.display=o?"":"none";m.textContent=o?c.s:"";bm.textContent=o?"Cacher le sens":"Voir le sens"};
+  bl.onclick=()=>play(c);
+  const st=E(F,"div","stars"),bt=[];
+  const paint=()=>bt.forEach((b,j)=>{b.textContent=(stars[ck(c)]||0)>j?"★":"☆"});
+  for(let n=1;n<=5;n++){const b=E(st,"button","","☆");b.setAttribute("aria-label",n+" étoile"+(n>1?"s":""));b.onclick=()=>{const cur=stars[ck(c)]||0;stars[ck(c)]=cur===n?n-1:n;saveSt();paint()};bt.push(b)}
+  paint();
+  const hb=E(Bk,"div","pb2"),l2=E(hb,"button","","🔊 Écouter"),rt=E(hb,"button","","↩ Retour");
+  l2.onclick=()=>play(c);
+  const inp=E(Bk,"input","");inp.placeholder="Écris la phrase en français";inp.setAttribute("autocapitalize","off");inp.setAttribute("autocomplete","off");inp.setAttribute("autocorrect","off");inp.spellcheck=false;
+  const vb=E(Bk,"button","b","Vérifier");vb.style.cssText="width:100%;margin-top:8px";
+  const out=E(Bk,"div","pm","");out.style.color="var(--ink)";
+  bw.onclick=()=>{F.style.display="none";Bk.style.display="block";inp.focus()};
+  rt.onclick=()=>{Bk.style.display="none";F.style.display="flex"};
+  const cl=s=>nz(s.replace(/___/g," ").replace(/[«»]/g," ")),bx=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const go=()=>{const x=cl(inp.value),q=cl(c.f);if(!x){out.textContent="Écris d’abord la phrase.";return}out.textContent=x===q?"✅ Bien !":bx(x)===bx(q)?"🟡 Presque : vérifie les accents. Correct : "+c.f:"❌ Faux. Correct : "+c.f};
+  vb.onclick=go;inp.onkeydown=e=>{if(e.key==="Enter")go()};
+}
+function mainR(){
+  const h=$("mainp");h.innerHTML="";
+  E(h,"div","vocab","📚 316 mots différents dans cette application");
+  bigTile(h,0,"🗂 Cartes d’étude","3 étapes","Écoute, lis et écris chaque phrase.",null,()=>{main=false;lv=null;home=true;render()});
+  bigTile(h,1,"📋 Liste de phrases","Étoiles","Toutes les phrases, avec IPA, audio et ton niveau en étoiles.",null,()=>{lv={k:"menu"};main=false;render()});
+}
+function lviewR(){lviewR0();const a=E($("lview"),"a","ipalink","IPA");a.href="https://www.internationalphoneticassociation.org/IPAcharts/IPA_charts_TI/IPA_charts_TI.html#eng";a.target="_blank";a.rel="noopener"}
+function lviewR0(){
+  const v=$("lview");v.innerHTML="";
+  if(lv.k!=="menu"){const bk=E(v,"button","b","← Cours");bk.style.width="auto";bk.onclick=()=>{lv={k:"menu"};render()}}else E(v,"div","vocab","📚 316 mots différents dans cette application");
+  if(lv.k==="menu"){
+    E(v,"div","lt","Liste de phrases");
+    const g=E(v,"div","lgrid"),cs=C.filter(x=>/^Clase /.test(x));
+    bigTile(g,0,"🎲 Étude aléatoire","5 phrases","Priorité aux phrases sans 5 étoiles.",sfrac(all()).fr,()=>{lv={k:"rand",cards:pick5()};render()});
+    cs.forEach((x,j)=>{const s=sfrac(all().filter(c=>cc(c)===x));bigTile(g,j+1,FC(x),s.f+" / "+s.n+" à 5 ★",DESC[x],s.fr,()=>{lv={k:"course",c:x,open:{}};render()})});
+  }else if(lv.k==="course"){
+    E(v,"div","lt",FC(lv.c));
+    const L=all().filter(c=>cc(c)===lv.c);
+    [...new Set(L.map(c=>c.g))].forEach(g=>{const Lg=L.filter(c=>c.g===g),s=sfrac(Lg),o=lv.open[g];
+      const hd=E(v,"button","gblk","");E(hd,"span","",(o?"▾ ":"▸ ")+FG(g));E(hd,"small","",s.f+" / "+s.n+" ★5");
+      hd.onclick=()=>{lv.open[g]=!lv.open[g];render()};
+      if(o)Lg.forEach(c=>rowEl(v,c,false));
+    });
+  }else{
+    E(v,"div","lt","🎲 Étude aléatoire");
+    lv.cards.forEach(c=>rowEl(v,c,true));
+    const rb=E(v,"button","b","🎲 Autres phrases");rb.style.width="100%";rb.onclick=()=>{lv.cards=pick5();render()};
+  }
 }
 function render(){
   build();chips();drawer();saveS();
-  $("home").style.display=home?"grid":"none";$("study").style.display=home?"none":"";
-  if(home){homeR();return}
+  if(!lv)lv={k:"menu"};
+  $("mainp").style.display="none";$("home").style.display="none";$("study").style.display="none";$("lview").style.display="block";
+  lviewR();return;
   const c=list[i];
   const card=$("card");
   if(!c){card.className="card";card.innerHTML="<div class=\"t\">Aucune carte</div>";$("prac").style.display="none";$("pos").textContent="0 / 0";$("grp").textContent="";return}
   $("pos").textContent=(i+1)+" / "+list.length;$("barf").style.width=((i+1)/list.length*100)+"%";$("grp").textContent=FC(cc(c))+" · "+FG(c.g);
   const st=back|0;
-  if(st===2){const dk=cc(c)+"|"+nz(c.f);if(!done[dk]){done[dk]=1;saveD()}}
   card.className="card c"+(i%2)+(st===2?" back":"");
   card.innerHTML="";
   const mk=(tag,cls,txt)=>{const x=document.createElement(tag);x.className=cls;x.textContent=txt;card.appendChild(x);return x};
@@ -488,6 +578,7 @@ $("add").onclick=()=>{
 };
 function chk(){const c=list[i];if(!c)return;const o=$("res"),a=nz($("ans").value),r=nz(c.f),b=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   if(!a){o.textContent="Écris d’abord la phrase.";return}
+  if(a===r){const dk=cc(c)+"|"+nz(c.f);if(!done[dk]){done[dk]=1;saveD()}}
   o.textContent=a===r?"✅ Bien !":b(a)===b(r)?"🟡 Presque : vérifie les accents. Correct : "+c.f:"❌ Faux. Correct : "+c.f}
 $("chk").onclick=chk;$("ans").onkeydown=e=>{if(e.key==="Enter")chk()};
 $("menu").onclick=()=>$("nav").classList.add("on");$("scrim").onclick=()=>$("nav").classList.remove("on");
